@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>أبجديات — حروف وأرقام للأطفال</title>
+<meta name="description" content="تعلّم الحروف والأرقام العربية بالصوت واللعب">
+<meta name="theme-color" content="#7c3aed">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="topbar">
+  <button class="home-btn" id="homeBtn" hidden>🏠</button>
+  <div class="brand">أبجديات</div>
+  <div class="stars" id="starsBox">⭐ <span id="starsCount">٠</span></div>
+</header>
+
+<main>
+  <!-- الرئيسية -->
+  <section id="view-home" class="view active">
+    <div class="menu">
+      <button class="menu-btn" data-go="letters" style="--c1:#f43f5e;--c2:#fb923c">
+        <span class="menu-ic">أ ب ت</span>
+        <span class="menu-nm">الحروف</span>
+      </button>
+      <button class="menu-btn" data-go="numbers" style="--c1:#0ea5e9;--c2:#22d3ee">
+        <span class="menu-ic">١ ٢ ٣</span>
+        <span class="menu-nm">الأرقام</span>
+      </button>
+      <button class="menu-btn" data-go="shapes" style="--c1:#8b5cf6;--c2:#d946ef">
+        <span class="menu-ic">بـ ـبـ ـب</span>
+        <span class="menu-nm">أشكال الحروف</span>
+      </button>
+      <button class="menu-btn" data-go="quiz" style="--c1:#10b981;--c2:#84cc16">
+        <span class="menu-ic">؟</span>
+        <span class="menu-nm">لعبة الأسئلة</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- شبكة الاختيار (حروف/أرقام/أشكال) -->
+  <section id="view-grid" class="view">
+    <div class="view-title" id="gridTitle"></div>
+    <div class="grid" id="gridBox"></div>
+  </section>
+
+  <!-- بطاقة الحرف/الرقم -->
+  <section id="view-card" class="view">
+    <div class="bigcard" id="bigCard"></div>
+    <div class="card-nav">
+      <button class="nav-btn" id="prevCard">‹ السابق</button>
+      <button class="nav-btn sound" id="playCard">🔊 اسمع</button>
+      <button class="nav-btn" id="nextCard">التالي ›</button>
+    </div>
+  </section>
+
+  <!-- لعبة الأسئلة -->
+  <section id="view-quiz" class="view">
+    <div class="quiz-q" id="quizQ"></div>
+    <button class="nav-btn sound" id="quizReplay" style="margin:0 auto 14px;display:block">🔊 اسمع السؤال</button>
+    <div class="grid quiz-grid" id="quizGrid"></div>
+    <div class="quiz-fb" id="quizFb"></div>
+  </section>
+</main>
+
+<script src="app.js?v=1"></script>
+</body>
+</html>

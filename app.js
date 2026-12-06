@@ -27,7 +27,7 @@ let stars=+(localStorage.getItem('abjad_stars')||0);
 function renderStars(){$('#starsCount').textContent=arNum(stars)}
 function addStar(){stars++;localStorage.setItem('abjad_stars',stars);renderStars()}
 
-/* الصوت */
+/* الصوت: ملفات مدمجة أولًا ثم صوت الجهاز */
 let voice=null;
 function pickVoice(){
   if(!('speechSynthesis'in window))return;
@@ -43,10 +43,33 @@ function speak(text){
   if(voice)u.voice=voice;
   speechSynthesis.speak(u);
 }
+let curAudio=null;
+function playFile(file,text,onend){
+  stopSound();
+  const a=new Audio(file);
+  curAudio=a;
+  a.onended=()=>{curAudio=null;if(onend)onend()};
+  a.onerror=()=>{curAudio=null;speak(text);if(onend)onend()};
+  a.play().catch(()=>{curAudio=null;speak(text);if(onend)onend()});
+}
+function stopSound(){
+  if(curAudio){try{curAudio.pause()}catch(e){}curAudio=null}
+  if('speechSynthesis'in window)speechSynthesis.cancel();
+}
+function speakSeq(parts){
+  let i=0;
+  const next=()=>{if(i>=parts.length)return;const p=parts[i++];playFile(p.file,p.text,next)};
+  next();
+}
+const pad2=n=>String(n).padStart(2,'0');
+const letterNameFile=i=>'audio/l'+pad2(i+1)+'.wav';
+const letterWordFile=i=>'audio/w'+pad2(i+1)+'.wav';
+const numberFile=n=>'audio/n'+n+'.wav';
 
 /* التنقل */
 let curMode=null,curList=[],curIdx=0;
 function show(id){
+  stopSound();
   $$('.view').forEach(v=>v.classList.remove('active'));
   $('#'+id).classList.add('active');
   $('#homeBtn').hidden=(id==='view-home');
@@ -80,6 +103,18 @@ function cardText(){
   if(curMode==='numbers')return NUMBERS[curIdx].nm;
   return LETTERS[curIdx].nm;
 }
+function cardSpeak(){
+  if(curMode==='letters'){
+    const l=LETTERS[curIdx];
+    speakSeq([{file:letterNameFile(curIdx),text:l.nm},{file:letterWordFile(curIdx),text:l.word}]);
+  }else if(curMode==='numbers'){
+    const n=NUMBERS[curIdx];
+    speakSeq([{file:numberFile(n.n),text:n.nm}]);
+  }else{
+    const l=LETTERS[curIdx];
+    speakSeq([{file:letterNameFile(curIdx),text:l.nm}]);
+  }
+}
 function openCard(){
   const c=$('#bigCard');
   if(curMode==='letters'){
@@ -103,9 +138,9 @@ function openCard(){
   $('#prevCard').disabled=curIdx===0;
   $('#nextCard').disabled=curIdx===curList.length-1;
   show('view-card');
-  speak(cardText());
+  cardSpeak();
 }
-$('#playCard').onclick=()=>speak(cardText());
+$('#playCard').onclick=()=>cardSpeak();
 $('#prevCard').onclick=()=>{if(curIdx>0){curIdx--;openCard()}};
 $('#nextCard').onclick=()=>{if(curIdx<curList.length-1){curIdx++;openCard()}};
 
@@ -136,25 +171,34 @@ function newQuestion(){
     b.onclick=()=>answer(b,i===qTarget,pool[i]);
     g.append(b);
   });
-  speak(qText);
+  quizSpeak(qText,t);
 }
-$('#quizReplay').onclick=()=>speak($('#quizQ').textContent);
+function quizSpeak(qText,t){
+  if(qKind==='letters'){
+    const li=LETTERS.indexOf(t);
+    speakSeq([{file:'audio/q-letter.wav',text:'أين حرف'},{file:letterNameFile(li),text:t.nm}]);
+  }else{
+    speakSeq([{file:'audio/q-number.wav',text:'أين رقم'},{file:numberFile(t.n),text:t.nm}]);
+  }
+}
+$('#quizReplay').onclick=()=>quizSpeak($('#quizQ').textContent,qTarget!=null?(qKind==='letters'?LETTERS[qTarget]:NUMBERS.slice(0,20)[qTarget]):null);
 function answer(btn,ok,item){
   if(qLock)return;
   if(ok){
     qLock=true;
     btn.classList.add('right');
     const cheers=['أحسنت! 🎉','رائع! 🌟','ممتاز! 👏','برافو! 🎈'];
-    const c=cheers[Math.floor(Math.random()*cheers.length)];
-    $('#quizFb').textContent=c;$('#quizFb').classList.add('good');
-    speak('أحسنت!');
+    const ci=Math.floor(Math.random()*cheers.length);
+    $('#quizFb').textContent=cheers[ci];$('#quizFb').classList.add('good');
+    const cheerTxt=['أحسنت','رائع','ممتاز','برافو'][ci];
+    speakSeq([{file:'audio/cheer'+(ci+1)+'.wav',text:cheerTxt}]);
     addStar();
     setTimeout(newQuestion,1400);
   }else{
     btn.classList.add('wrong');
     $('#quizFb').textContent='حاول مرة أخرى 💪';
     $('#quizFb').classList.add('bad');
-    speak('حاول مرة أخرى');
+    speakSeq([{file:'audio/try.wav',text:'حاول مرة أخرى'}]);
   }
 }
 

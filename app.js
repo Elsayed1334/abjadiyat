@@ -83,7 +83,126 @@ $$('.menu-btn').forEach(b=>b.onclick=()=>{
   else if(go==='numbers')openGrid('الأرقام',NUMBERS.map((n,i)=>({label:arNum(n.n),sub:'',idx:i})),'numbers');
   else if(go==='shapes')openGrid('أشكال الحروف',LETTERS.map((l,i)=>({label:l.ch,sub:'',idx:i})),'shapes');
   else if(go==='quiz')startQuiz();
+  else if(go==='match')startMatch();
+  else if(go==='draw')openDraw();
 });
+
+/* لعبة المطابقة: حرف ↔ صورته */
+const MATCH_PAIRS=6;
+let mFirst=null,mLock=false,mFound=0;
+function startMatch(){
+  mFirst=null;mLock=false;mFound=0;
+  $('#matchFb').textContent='';$('#matchFb').className='quiz-fb';
+  const idxs=[];
+  while(idxs.length<MATCH_PAIRS){
+    const x=Math.floor(Math.random()*LETTERS.length);
+    if(!idxs.includes(x))idxs.push(x);
+  }
+  const cards=[];
+  idxs.forEach(i=>{
+    cards.push({li:i,kind:'letter',label:LETTERS[i].ch});
+    cards.push({li:i,kind:'pic',label:LETTERS[i].emoji,sub:LETTERS[i].word});
+  });
+  for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]]}
+  const g=$('#matchGrid');g.innerHTML='';
+  cards.forEach(c=>{
+    const b=document.createElement('button');b.className='cell mcell';
+    b.dataset.li=c.li;b.dataset.kind=c.kind;
+    b.innerHTML='<span class="mface mback">؟</span><span class="mface mfront">'+
+      (c.kind==='letter'?'<span class="mletter">'+c.label+'</span>':'<span class="memoji">'+c.label+'</span><span class="mword">'+c.sub+'</span>')+
+      '</span>';
+    b.onclick=()=>flipCard(b,c);
+    g.append(b);
+  });
+  show('view-match');
+}
+function flipCard(b,c){
+  if(mLock||b.classList.contains('open')||b.classList.contains('done'))return;
+  b.classList.add('open');
+  const li=LETTERS[c.li];
+  playFile(letterNameFile(c.li),li.nm);
+  if(!mFirst){mFirst={b,c};return}
+  const f=mFirst;mFirst=null;
+  if(f.c.li===c.li){
+    f.b.classList.add('done');b.classList.add('done');
+    mFound++;
+    if(mFound===MATCH_PAIRS){
+      $('#matchFb').textContent='برافو! خلّصتهم كلهم 🎉';$('#matchFb').classList.add('good');
+      const ci=Math.floor(Math.random()*4);
+      speakSeq([{file:'audio/cheer'+(ci+1)+'.wav',text:['أحسنت','رائع','ممتاز','برافو'][ci]}]);
+      addStar();
+    }
+  }else{
+    mLock=true;
+    setTimeout(()=>{f.b.classList.remove('open');b.classList.remove('open');mLock=false},800);
+  }
+}
+
+/* لوحة الرسم */
+let drawIdx=0,drawing=false,lastPt=null,brushColor='#7c3aed';
+const DRAW_COLORS=['#7c3aed','#ef4444','#f59e0b','#10b981','#0ea5e9','#111827'];
+function openDraw(){
+  drawIdx=0;brushColor=DRAW_COLORS[0];
+  buildDrawColors();
+  renderGuide();
+  show('view-draw');
+  requestAnimationFrame(sizeCanvas);
+  playFile(letterNameFile(0),LETTERS[0].nm);
+}
+function renderGuide(){
+  $('#drawGuide').textContent=LETTERS[drawIdx].ch;
+  $('#drawPrev').disabled=drawIdx===0;
+  $('#drawNext').disabled=drawIdx===LETTERS.length-1;
+}
+function buildDrawColors(){
+  const w=$('#drawColors');w.innerHTML='';
+  DRAW_COLORS.forEach(cl=>{
+    const b=document.createElement('button');b.className='dcolor'+(cl===brushColor?' active':'');b.style.background=cl;
+    b.onclick=()=>{brushColor=cl;$$('#drawColors .dcolor').forEach(x=>x.classList.toggle('active',x.style.background===b.style.background))};
+    w.append(b);
+  });
+}
+function sizeCanvas(){
+  const cv=$('#drawCanvas');if(!cv.offsetParent)return;
+  const w=cv.parentElement.clientWidth;
+  cv.width=w*2;cv.height=380*2;
+  cv.style.width=w+'px';cv.style.height='380px';
+  const ctx=cv.getContext('2d');
+  ctx.setTransform(2,0,0,2,0,0);
+  ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=16;
+  clearCanvas();
+}
+function clearCanvas(){
+  const cv=$('#drawCanvas');
+  cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
+}
+function canvasPt(e){
+  const r=$('#drawCanvas').getBoundingClientRect();
+  return{x:e.clientX-r.left,y:e.clientY-r.top};
+}
+function strokeTo(p){
+  const ctx=$('#drawCanvas').getContext('2d');
+  ctx.strokeStyle=brushColor;
+  ctx.beginPath();ctx.moveTo(lastPt.x,lastPt.y);ctx.lineTo(p.x,p.y);ctx.stroke();
+}
+$('#drawCanvas').addEventListener('pointerdown',e=>{
+  e.preventDefault();drawing=true;lastPt=canvasPt(e);
+  $('#drawCanvas').setPointerCapture(e.pointerId);
+  const ctx=$('#drawCanvas').getContext('2d');
+  ctx.fillStyle=brushColor;
+  ctx.beginPath();ctx.arc(lastPt.x,lastPt.y,8,0,7);ctx.fill();
+});
+$('#drawCanvas').addEventListener('pointermove',e=>{
+  if(!drawing)return;e.preventDefault();
+  const p=canvasPt(e);strokeTo(p);lastPt=p;
+});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>
+  $('#drawCanvas').addEventListener(ev,()=>{drawing=false;lastPt=null}));
+$('#drawClear').onclick=clearCanvas;
+$('#drawHear').onclick=()=>playFile(letterNameFile(drawIdx),LETTERS[drawIdx].nm);
+$('#drawPrev').onclick=()=>{if(drawIdx>0){drawIdx--;renderGuide();clearCanvas();playFile(letterNameFile(drawIdx),LETTERS[drawIdx].nm)}};
+$('#drawNext').onclick=()=>{if(drawIdx<LETTERS.length-1){drawIdx++;renderGuide();clearCanvas();playFile(letterNameFile(drawIdx),LETTERS[drawIdx].nm)}};
+window.addEventListener('resize',()=>{if($('#view-draw').classList.contains('active'))sizeCanvas()});
 
 function openGrid(title,cells,mode){
   $('#gridTitle').textContent=title;

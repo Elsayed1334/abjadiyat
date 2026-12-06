@@ -48,3 +48,24 @@ main{max-width:560px;margin:0 auto;padding:18px 14px 30px}
 .quiz-fb{text-align:center;font-size:1.3rem;font-weight:700;min-height:2.2rem;margin-top:16px}
 .quiz-fb.good{color:#16a34a}
 .quiz-fb.bad{color:#dc2626}
+
+/* لعبة المطابقة */
+.match-grid{grid-template-columns:repeat(4,1fr);gap:8px}
+.mcell{position:relative;padding:0;height:78px;overflow:hidden}
+.mcell .mface{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden;transition:transform .25s,opacity .2s;border-radius:16px}
+.mcell .mback{background:#ede9fe;color:#a78bfa;font-size:1.6rem}
+.mcell .mfront{opacity:0;transform:scale(.7)}
+.mcell.open .mback,.mcell.done .mback{opacity:0}
+.mcell.open .mfront,.mcell.done .mfront{opacity:1;transform:scale(1)}
+.mcell.done{background:#bbf7d0}
+.mcell .mletter{font-size:2rem;font-weight:700;color:#7c3aed}
+.mcell .memoji{font-size:1.9rem}
+.mcell .mword{font-size:.68rem;color:#6b7280;font-weight:400}
+
+/* لوحة الرسم */
+.draw-wrap{position:relative;background:#fff;border-radius:22px;box-shadow:0 6px 16px rgba(0,0,0,.1);overflow:hidden;touch-action:none}
+.draw-guide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15rem;font-weight:700;color:#ede9fe;pointer-events:none;user-select:none}
+#drawCanvas{position:relative;display:block;touch-action:none}
+.draw-colors{display:flex;justify-content:center;gap:12px;margin:14px 0 4px}
+.dcolor{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer}
+.dcolor.active{border-color:#4c1d95;transform:scale(1.15)}

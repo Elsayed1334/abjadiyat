@@ -1,6 +1,6 @@
-const CACHE='abjad-v2';
+const CACHE='abjad-v3';
 const SHELL=[
-  './','./index.html','./style.css?v=2','./app.js?v=2','./manifest.json',
+  './','./index.html','./style.css?v=3','./app.js?v=3','./manifest.json',
   './img/icon-192.png','./img/icon-512.png',
   './fonts/cairo-400.woff2','./fonts/cairo-700.woff2',
   './audio/cheer1.wav',
@@ -103,5 +103,9 @@ self.addEventListener('activate',e=>{
 });
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
+  if(e.request.mode==='navigate'||e.request.destination==='document'){
+    e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})));
+    return;
+  }
   e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>hit||fetch(e.request)));
 });

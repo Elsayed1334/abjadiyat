@@ -1,0 +1,8 @@
+/* ===== هوية A على أبجديات ===== */
+body.v-a{ background:#f7f3e9 !important; color:#1d2a24; font-family:'Cairo',"Noto Sans Arabic","Segoe UI",system-ui,sans-serif; }
+body.v-a .topbar{ background:#0b6b4f !important; box-shadow:none !important; border-bottom:1px solid #e3dbc9; }
+body.v-a .home-btn, body.v-a .stars{ background:rgba(255,255,255,.16) !important; }
+body.v-a .view-title{ color:#0b6b4f !important; }
+body.v-a .cell{ background:#fffdf8 !important; color:#0b6b4f !important; box-shadow:none !important; border:1px solid #e3dbc9; }
+body.v-a .cell .cell-sub{ color:#5a6a61 !important; }
+body.v-a .card, body.v-a .panel{ background:#fffdf8 !important; border:1px solid #e3dbc9; }

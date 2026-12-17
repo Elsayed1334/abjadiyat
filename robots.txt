@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://abjadiyat.itqan-ifrs.com/sitemap.xml

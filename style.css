@@ -85,3 +85,12 @@ main{max-width:560px;margin:0 auto;padding:18px 14px 30px}
   .nav-btn,.home-btn{min-height:44px;min-width:44px}
   .stars{flex-wrap:wrap}
 }
+
+/* ================= THEME v2 — سلامة العرض واللمس (طبقة آمنة) ================= */
+html{overflow-x:clip}
+body{overflow-x:clip;max-width:100%}
+img,video,iframe{max-width:100%}
+:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media (max-width:640px){
+  button,[role="button"],.btn,.chip,.tab,.more{min-height:44px}
+}
